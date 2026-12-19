@@ -1,4 +1,4 @@
-{% set version = "3.7.0" %}
+{% set version = "3.8.0" %}
 
 package:
     name: visionworkbench
@@ -9,8 +9,8 @@ source:
   git_rev: {{ version }}
 
 build:
-    number: 9
-    string: asp_9_{{ target_platform | replace("-", "_") }}          # glibc floor fix (add stdlib pin)
+    number: 0
+    string: ngt3.8.0_{{ target_platform | replace("-", "_") }}_{{ PKG_BUILDNUM }}
     skip: true  # [win]
 
 requirements:
@@ -21,16 +21,17 @@ requirements:
         - cmake >=3.27,<3.28
         - make
     host:
-        # Deps synced to asp_deps / stereopipeline-feedstock (2026-06-06).
+        # Deps synced to stereopipeline-feedstock for the 3.8.0 release.
         # VW finds these via ASP_DEPS_DIR=$PREFIX.
         - libboost-devel >=1.88.0,<1.89
         - flann
         - libopenblas
         - blas
-        # aarch64: force openblas - conda-forge default blas here is blis, whose
-        # aarch64 2.0 build aborts at runtime in a virtualized VM (bli_gks.c MC/MR).
-        - libblas * *openblas*      # [aarch64]
-        - liblapack * *openblas*    # [aarch64]
+        # Force openblas on all platforms, as for isis and ASP. The aarch64 blis
+        # 2.0 build aborts at runtime in a virtualized VM (bli_gks.c MC/MR).
+        - libblas * *openblas*
+        - libcblas * *openblas*
+        - liblapack * *openblas*
         - libjpeg-turbo
         - libpng >=1.6.34,<1.7
         - libtiff >=4.5,<4.8
@@ -38,8 +39,9 @@ requirements:
         - gdal 3.12.2
         - libgdal 3.12.2
         - proj 9.7.*
-        - libopencv >=4.12,<4.13
-        - isis =10.0.0=asp*   # option(b): align all shared deps to isis snapshot
+        - libopencv 4.12.0 *ngt3.8.0_*
+        # Not linked by VW. Aligns the shared deps with the ones of isis and ASP.
+        - isis 2026.12.07 *ngt3.8.0_*
         - lz4-c
     run:
         - libboost >=1.88.0,<1.89
@@ -52,7 +54,7 @@ requirements:
         - gdal 3.12.2
         - libgdal 3.12.2
         - proj 9.7.*
-        - libopencv >=4.12,<4.13
+        - libopencv 4.12.0 *ngt3.8.0_*
         - lz4-c
 
 test:
