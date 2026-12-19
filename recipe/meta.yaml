@@ -43,6 +43,8 @@ requirements:
         # Not linked by VW. Aligns the shared deps with the ones of isis and ASP.
         - isis 2026.12.07 *ngt3.8.0_*
         - lz4-c
+        # VW requires OpenMP. On Mac it comes from llvm-openmp (gcc has libgomp).
+        - llvm-openmp  # [osx]
     run:
         - libboost >=1.88.0,<1.89
         - flann
