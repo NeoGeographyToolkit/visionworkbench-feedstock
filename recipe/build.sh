@@ -9,6 +9,14 @@ if [ "$(uname)" = "Darwin" ] && [ ! -e "${PREFIX}/lib/libopenblas.dylib" ]; then
     [ -n "$ob" ] && ln -sf "$ob" "${PREFIX}/lib/libopenblas.dylib"
 fi
 
+# Mac: the VW CMakeLists.txt sets CMAKE_EXE_LINKER_FLAGS outright, which drops
+# conda's LDFLAGS (-L$PREFIX/lib), so the -lomp that -fopenmp adds is not found.
+# Append instead.
+if [ "$(uname)" = "Darwin" ]; then
+    perl -i -pe 's/^set\(CMAKE_EXE_LINKER_FLAGS "-pthread -lpthread"\)/set(CMAKE_EXE_LINKER_FLAGS "\$\{CMAKE_EXE_LINKER_FLAGS\} -pthread -lpthread")/' CMakeLists.txt
+    grep -F 'set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -pthread -lpthread")' CMakeLists.txt
+fi
+
 mkdir -p build && cd build
 cmake ..                                         \
     -DCMAKE_PREFIX_PATH=${PREFIX}                \
